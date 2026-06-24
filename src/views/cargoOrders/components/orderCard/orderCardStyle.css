@@ -1,0 +1,13 @@
+.blue-dot-bg{
+    width: 10px;
+    height: 10px;
+    background-color: #0C7DED;
+    border-radius: 100%;
+}
+
+.grey-dot-bg{
+    width: 10px;
+    height: 10px;
+    background-color: #D9D9D980;
+    border-radius: 100%;
+}

@@ -1,0 +1,26 @@
+.card {
+
+border-radius: 20px;
+
+    border-radius: 20px;
+/* Alineación interior */
+  box-sizing: border-box;
+
+  /* 1. Fondo: Gradiente Lineal con Transparencia (RGBA) */
+  /* Reemplazamos los Hex sólidos por RGBA. El último valor (ej. 0.3) es la opacidad */
+  background: linear-gradient(
+    180deg, 
+    rgba(85, 85, 85, 0.3) 0%,   /* Equivalente transparente de #555555 */
+    rgba(8, 12, 15, 0.7) 50%    /* Equivalente transparente de #080C0F */
+  );
+
+  /* 2. Bordes: Gradiente Radial */
+  border: 1.5px solid transparent;
+  border-image-source: radial-gradient(circle, #848484 0%, #BABABA 48.96%, #000000 100%);
+  border-image-slice: 1;
+
+  /* 3. Desenfoque de Fondo (Glass effect) */
+  /* Imprescindible el prefijo -webkit- para Safari en macOS e iOS (tu iPhone) */
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+}
