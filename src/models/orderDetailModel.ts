@@ -1,5 +1,3 @@
-// Modelo para la info completa de una orden (endpoint /orders, `result` objeto)
-
 export type OrderType = 'FTL' | 'LTL'
 
 export interface Coordinates {
@@ -7,7 +5,6 @@ export interface Coordinates {
   lng: number
 }
 
-/** Persona vinculada a la orden (manager o driver). */
 export interface Person {
   id: string
   name: string
@@ -24,7 +21,6 @@ export interface Person {
 }
 
 export interface Cargo {
-  /** Tamaño de contenedor (campo "53_48"), ej. "53" */
   containerSize: string
   type: string
   requiredUnits: number
@@ -135,7 +131,6 @@ export interface MapImages {
   thumbnailUrl: string
 }
 
-/** Paso del avance de la orden (pickup/dropoff). */
 export interface StatusStep {
   active: boolean
   label: string
@@ -160,7 +155,6 @@ export interface DestinationEvidence {
   signature: unknown
 }
 
-/** Destino con toda la info (distinto al de /orders/upcoming). */
 export interface OrderDestination {
   coordinates: Coordinates
   address: string
@@ -176,7 +170,6 @@ export interface OrderDestination {
   statusColorClass: string
 }
 
-/** Orden completa (modelo de dominio, listo para la UI). Interface madre. */
 export interface OrderDetailModel {
   id: string
   orderNumber: string
@@ -207,7 +200,7 @@ export interface OrderDetailModel {
   destinations: OrderDestination[]
 }
 
-// --- Forma cruda tal como llega de la API (solo para mapear) ---
+// --- RAW (API) ---
 
 interface RawLocation {
   lat: number
@@ -370,7 +363,7 @@ interface OrderDetailResponse {
   result: RawOrderDetail
 }
 
-// --- Mapper: API cruda -> modelo de dominio ---
+// --- MAPPER ---
 
 function mapPerson(raw: RawPerson): Person {
   return {
@@ -389,7 +382,6 @@ function mapPerson(raw: RawPerson): Person {
   }
 }
 
-/** Convierte la respuesta de detalle de orden al modelo de dominio. */
 export function mapOrderDetail(response: OrderDetailResponse): OrderDetailModel {
   const raw = response.result
 

@@ -1,35 +1,24 @@
-// Modelos para el endpoint /orders/upcoming
-
 export type OrderType = 'FTL' | 'LTL'
 
-/** Estados conocidos del campo numérico `status`. */
 export const OrderStatus = {
   Assigned: 1,
   PickupCompleted: 3,
 } as const
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
 
-/** Punto de una orden: recolección o entrega. */
 export interface Destination {
   address: string
-  /** "Recolección" | "Entrega" */
   label: string
-  /** Inicio de la ventana de tiempo (epoch ms) */
   startDate: number
-  /** Fin de la ventana de tiempo (epoch ms) */
   endDate: number
   showNavigation: boolean
 }
 
-/** Orden de carga próxima (modelo de dominio, listo para la UI). Interface madre. */
 export interface OrderUpcomingModel {
   id: string
   orderNumber: string
-  /** Estado numérico (ver OrderStatus) */
   status: number
-  /** Texto legible, ej. "Orden Asignada" */
   statusLabel: string
-  /** Clase CSS del punto de estado, ej. "blue-dot-bg" */
   statusColorClass: string
   type: OrderType
   managerId: string
@@ -37,14 +26,12 @@ export interface OrderUpcomingModel {
   driverThumbnail: string | null
   version: string
   isToday: boolean
-  /** Inicio global de la orden (epoch ms) */
   startDate: number
-  /** Fin global de la orden (epoch ms) */
   endDate: number
   destinations: Destination[]
 }
 
-// --- Forma cruda tal como llega de la API (solo para mapear) ---
+// --- RAW (API) ---
 
 interface RawDestination {
   address: string
@@ -76,9 +63,8 @@ interface UpcomingResponse {
   result: RawOrder[]
 }
 
-// --- Mapper: API cruda -> modelo de dominio ---
+// --- MAPPER ---
 
-/** Convierte la respuesta de /orders/upcoming a una lista de órdenes limpias. */
 export function mapUpcomingOrders(response: UpcomingResponse): OrderUpcomingModel[] {
   return response.result.map((raw) => ({
     id: raw._id,

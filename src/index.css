@@ -46,9 +46,18 @@
 
 @theme {
   --font-sans: "Avenir", system-ui, sans-serif;
+
+  /* Colores de marca / UI */
+  --color-brand: #ffee00;
+  --color-surface: #16191cfe;
+  --color-blue: #0a84ff;
 }
 
 @layer base {
+  body {
+    zoom: 0.80;
+  }
+
   button {
     transition: transform 0.2s ease;
   }

@@ -10,7 +10,6 @@ function TopbarComponent({ title }: TopbarComponentProps) {
   const navigate = useNavigate();
 
   const handleBack = () => {
-    // Si hay historial dentro de la app, regresa; si no, va al inicio (sin salir de la web)
     if (window.history.state?.idx > 0) {
       navigate(-1);
     } else {

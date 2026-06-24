@@ -1,26 +1,23 @@
-import { useState } from "react";
+export type TabOption = "Upcoming" | "Completed" | "Past";
 
-// Definimos los literales exactos para evitar errores de tipeo. NUNCA usamos 'any'.
-type TabOption = "Upcoming" | "Completed" | "Past";
+interface TabsComponentProps {
+  value: TabOption;
+  onChange: (tab: TabOption) => void;
+}
 
-function TabsComponent() {
-  //Manejador de estado
-  const [activeTab, setActiveTab] = useState<TabOption>("Upcoming");
-
-  //Listado de Tabs
+function TabsComponent({ value, onChange }: TabsComponentProps) {
   const tabs: TabOption[] = ["Upcoming", "Completed", "Past"];
-  // Alineación de cada columna: 1ª start, 2ª center, 3ª end
   const aligns = ["justify-start", "justify-center", "justify-end pr-[12px]"];
 
   return (
     <div className="grid grid-cols-3 items-center w-full h-[36px] mt-[18px]">
       {tabs.map((tab, index) => {
-        const isActive = activeTab === tab;
+        const isActive = value === tab;
 
         return (
           <div key={tab} className={`flex ${aligns[index]}`}>
             <button
-              onClick={() => setActiveTab(tab)}
+              onClick={() => onChange(tab)}
               className={`text-[18px] font-[800] ${
                 isActive ? "text-[#FFEA00]" : "text-white hover:opacity-75 cursor-pointer"
               }`}

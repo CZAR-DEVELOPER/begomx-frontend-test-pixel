@@ -2,9 +2,10 @@ import type { FC } from "react";
 import checkmarkIcon from "../../../../assets/icons/checkmark_icon.svg";
 import avatarImg from "../../../../assets/images/avatar.png";
 import CardComponent from "../../../../components/card/cardComponent";
+import type { OrderDetailModel } from "../../../../models/orderDetailModel";
 
 // --- TYPES ---
-type StepState = "done" | "done-muted" | "pending";
+type StepState = "done" | "pending";
 
 interface Step {
   label: string;
@@ -12,29 +13,28 @@ interface Step {
 }
 
 interface TrackCardProps {
-  time?: string;
-  avatar?: string;
-  steps?: Step[];
+  order: OrderDetailModel;
   onTrack?: () => void;
 }
 
-// --- DEFAULTS (según la maqueta) ---
-const DEFAULT_STEPS: Step[] = [
-  { label: "Created Order", state: "done" },
-  { label: "Accepted Order", state: "done" },
-  { label: "Pickup set up by William", state: "done-muted" },
-  { label: "Pickup Completed", state: "pending" },
-];
-
-const DEFAULT_AVATAR = avatarImg;
-
 // --- MAIN COMPONENT ---
-const TrackCardComponent: FC<TrackCardProps> = ({
-  time = "10:30 PM",
-  avatar = DEFAULT_AVATAR,
-  steps = DEFAULT_STEPS,
-  onTrack,
-}) => {
+const TrackCardComponent: FC<TrackCardProps> = ({ order, onTrack }) => {
+  const steps: Step[] = [
+    ...order.statusList.pickup,
+    ...order.statusList.dropoff,
+  ].map((s) => ({ label: s.label, state: s.active ? "done" : "pending" }));
+
+  const canTrack = order.status >= 3;
+
+  const handleTrack = () => {
+    if (!canTrack) return;
+    console.log("Track Order");
+    onTrack?.();
+  };
+
+  const avatar = order.driver.thumbnail || avatarImg;
+  const time = formatTime(order.startDate);
+
   return (
     <div className="relative w-full ">
       {/* Avatar sobrepuesto al top */}
@@ -53,8 +53,13 @@ const TrackCardComponent: FC<TrackCardProps> = ({
         {/* Botón inferior full-bleed */}
         <button
           type="button"
-          onClick={onTrack}
-          className="mt-auto w-full h-[68px] bg-[#FFEE00] text-black text-[20px] font-[800] cursor-pointer shadow-[inset_0_-5px_6px_-2px_#C2B500]"
+          onClick={handleTrack}
+          disabled={!canTrack}
+          className={`mt-auto w-full h-[68px] text-[20px] font-[800] shadow-[inset_0_-5px_6px_-2px_#C2B500] ${
+            canTrack
+              ? "bg-brand text-black cursor-pointer"
+              : "bg-[#2A2D30] text-[#5C5E60] cursor-not-allowed shadow-none"
+          }`}
         >
           Track Order
         </button>
@@ -67,21 +72,29 @@ export default TrackCardComponent;
 
 // --- HELPERS ---
 
+function formatTime(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 const TimelineComponent: FC<{ steps: Step[] }> = ({ steps }) => {
   return (
     <div className="flex flex-col mt-[36px] mb-[40px]">
       {steps.map((step, i) => {
         const isLast = i === steps.length - 1;
-        const nextDone = !isLast && steps[i + 1].state !== "pending";
+        const nextDone = !isLast && steps[i + 1].state === "done";
 
         return (
-          <div key={step.label} className="flex items-center gap-[18px] h-[52px]">
+          <div key={`${step.label}-${i}`} className="flex items-center gap-[18px] h-[52px]">
             {/* Columna del círculo + conector */}
             <div className="relative flex justify-center w-[34px] shrink-0">
               {!isLast && (
                 <span
                   className={`absolute top-1/2 left-1/2 -translate-x-1/2 w-[3px] h-[52px] ${
-                    nextDone ? "bg-[#FFEE00]" : "bg-[#3F4244]"
+                    nextDone ? "bg-brand" : "bg-[#3F4244]"
                   }`}
                 />
               )}
@@ -113,7 +126,7 @@ const StepCircle: FC<{ state: StepState }> = ({ state }) => {
   }
 
   return (
-    <div className="relative z-10 flex items-center justify-center w-[28.3px] h-[28.3px] rounded-full bg-[#FFEE00]">
+    <div className="relative z-10 flex items-center justify-center w-[28.3px] h-[28.3px] rounded-full bg-brand">
       <img src={checkmarkIcon} alt="" className="w-[13px] h-[10px]" />
     </div>
   );
